@@ -2,13 +2,14 @@
   "name": "IZMIR (1995) — WebGPU / WASM Port",
   "short_name": "IZMIR",
   "description": "1995 Mirinae Software DOS 3D shooter ported to WebGPU/WebGL2 + WASM",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0c0e14",
   "theme_color": "#0c0e14",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

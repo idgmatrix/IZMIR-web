@@ -121,7 +121,9 @@ export class WebAudioController {
 
       if (ctx.audioWorklet) {
         try {
-          await ctx.audioWorklet.addModule("/bgm-worklet.js");
+          await ctx.audioWorklet.addModule(
+            new URL("bgm-worklet.js", document.baseURI).toString()
+          );
           const node = new AudioWorkletNode(ctx, "izmir-bgm-processor", {
             numberOfInputs: 0,
             numberOfOutputs: 1,

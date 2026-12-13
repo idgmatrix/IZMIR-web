@@ -33,9 +33,10 @@ const assetCache = new Map<string, Uint8Array>();
 async function fetchBytes(name: string): Promise<Uint8Array> {
   const cached = assetCache.get(name);
   if (cached) return cached;
-  const resp = await fetch(`/assets/${name}`);
+  const url = new URL(`assets/${name}`, document.baseURI);
+  const resp = await fetch(url);
   if (!resp.ok) {
-    throw new Error(`Failed to fetch /assets/${name}: ${resp.status}`);
+    throw new Error(`Failed to fetch ${url.pathname}: ${resp.status}`);
   }
   const buf = new Uint8Array(await resp.arrayBuffer());
   assetCache.set(name, buf);
@@ -75,7 +76,9 @@ interface StageInfo {
 
 async function main() {
   if ("serviceWorker" in navigator) {
-    void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    void navigator.serviceWorker
+      .register(new URL("sw.js", document.baseURI))
+      .catch(() => {});
   }
 
   const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;

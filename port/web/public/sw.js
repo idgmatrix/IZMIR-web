@@ -1,5 +1,5 @@
 const CACHE_NAME = "izmir-pwa-v1";
-const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/icon.svg", "/bgm-worklet.js"];
+const PRECACHE_URLS = ["./", "./manifest.webmanifest", "./icon.svg", "./bgm-worklet.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,8 +26,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (!req.url.startsWith(self.registration.scope)) return;
 
   if (req.mode === "navigate") {
     event.respondWith(
@@ -39,7 +38,7 @@ self.addEventListener("fetch", (event) => {
           }
           return resp;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match("/")))
+        .catch(() => caches.match(req).then((r) => r || caches.match("./")))
     );
     return;
   }

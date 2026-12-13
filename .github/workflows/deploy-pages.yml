@@ -1,0 +1,83 @@
+name: Deploy IZMIR Web to GitHub Pages
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain (wasm32)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "port -> target"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: port/web/package-lock.json
+
+      - name: Install matching wasm-bindgen-cli
+        shell: bash
+        run: |
+          WBG_VER=$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/version = "|"/, ""); print; exit}' port/Cargo.lock)
+          echo "Resolved wasm-bindgen version: $WBG_VER"
+          URL="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WBG_VER}/wasm-bindgen-${WBG_VER}-x86_64-unknown-linux-musl.tar.gz"
+          if curl -fsSL "$URL" -o /tmp/wbg.tar.gz; then
+            mkdir -p /tmp/wbg-bin
+            tar -xzf /tmp/wbg.tar.gz -C /tmp/wbg-bin --strip-components=1
+            echo "/tmp/wbg-bin" >> "$GITHUB_PATH"
+          else
+            cargo install --locked wasm-bindgen-cli --version "$WBG_VER"
+          fi
+
+      - name: Build WASM release & bindings
+        run: |
+          cargo build --manifest-path port/Cargo.toml --package izmir-web --target wasm32-unknown-unknown --release
+          wasm-bindgen --target web --out-dir port/web/src/wasm port/target/wasm32-unknown-unknown/release/izmir_web.wasm
+
+      - name: Build production web bundle & stage assets
+        working-directory: port/web
+        run: |
+          npm ci
+          npm run build:prod
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: port/web/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

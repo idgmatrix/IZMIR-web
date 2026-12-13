@@ -31,6 +31,7 @@ function serveIzmirAssets(): Plugin {
 }
 
 export default defineConfig({
+  base: "./",
   plugins: [serveIzmirAssets()],
   server: {
     host: "127.0.0.1",
