@@ -1,0 +1,9 @@
+[package]
+name = "izmir-audio"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+izmir-assets = { path = "../izmir-assets" }
+rustysynth = "1.3"

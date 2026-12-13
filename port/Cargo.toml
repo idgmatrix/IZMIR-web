@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/izmir-assets",
+    "crates/izmir-core",
+    "crates/izmir-audio",
+    "crates/izmir-web",
+]
+
+[workspace.package]
+edition = "2021"
+license = "CC-BY-NC-SA-3.0"

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0e14" />
+    <title>IZMIR (1995) — WebGPU / WASM Port</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <strong>IZMIR</strong>
+          <span class="sub">1995 Mirinae Software &middot; WebGPU / WASM Port</span>
+        </div>
+        <div class="status">
+          <span id="backend-badge" class="badge">Initializing...</span>
+          <span id="gamepad-badge" class="badge gamepad" hidden>PAD</span>
+          <span id="screen-label" class="meta">Booting</span>
+          <span id="hi-score-label" class="meta">HI: 00000000</span>
+          <span id="fps-label" class="meta">-- FPS</span>
+        </div>
+      </header>
+
+      <section class="viewport-wrap">
+        <canvas id="game-canvas" width="960" height="720" tabindex="0"></canvas>
+      </section>
+
+      <section class="controls">
+        <div class="row">
+          <span class="group-title">Screen</span>
+          <button id="btn-opening" type="button">Opening FLI</button>
+          <button id="btn-menu" type="button">Main Menu</button>
+          <button id="btn-help-en" type="button">Help (EN)</button>
+          <button id="btn-help-kr" type="button">Help (KR)</button>
+          <span class="sep"></span>
+          <span class="group-title">Stages</span>
+          <button class="stage-btn" data-stage="1" type="button">1</button>
+          <button class="stage-btn" data-stage="2" type="button">2</button>
+          <button class="stage-btn" data-stage="3" type="button">3</button>
+          <button class="stage-btn" data-stage="4" type="button">4</button>
+          <button class="stage-btn" data-stage="5" type="button">5</button>
+          <button class="stage-btn" data-stage="6" type="button">6</button>
+          <button class="stage-btn" data-stage="7" type="button">7 (End)</button>
+          <button id="btn-boss-rush" type="button">Boss Rush</button>
+          <button id="btn-playstyle" type="button">Rules: Classic</button>
+          <button id="btn-boss" type="button">Spawn Boss</button>
+          <button id="btn-pause" type="button">Pause (P)</button>
+          <button id="btn-speed" type="button">Speed: Normal</button>
+          <button id="btn-godmode" type="button">God: Off</button>
+        </div>
+
+        <div class="row">
+          <span class="group-title">Graphics</span>
+          <button id="btn-remaster" type="button">Mode: Remaster</button>
+          <button id="btn-detail" type="button">Floor: 1px (F5)</button>
+          <button id="btn-gamma" type="button">Gamma: 0 (F11)</button>
+          <button id="btn-tint" type="button">Tint: Normal</button>
+          <button id="btn-aspect" type="button">Aspect: 16:9 Wide</button>
+          <button id="btn-bloom" type="button">Bloom: On</button>
+          <button id="btn-scanlines" type="button">CRT: Off</button>
+          <button id="btn-fullscreen" type="button">Fullscreen</button>
+          <button id="btn-touch" type="button">Touch Pad: Off</button>
+          <button id="btn-backend-switch" type="button">Test WebGL2</button>
+        </div>
+
+        <div class="row">
+          <span class="group-title">Audio</span>
+          <button id="btn-mute" type="button">Audio: Click to Enable</button>
+          <button id="btn-synth" type="button">Music: GM/GS</button>
+          <button id="btn-sf2" type="button">Load .SF2</button>
+          <input id="input-sf2" type="file" accept=".sf2,.SF2" hidden />
+          <label class="slider-wrap">
+            <span>BGM</span>
+            <input id="vol-bgm" type="range" min="0" max="100" value="75" />
+          </label>
+          <label class="slider-wrap">
+            <span>SFX</span>
+            <input id="vol-sfx" type="range" min="0" max="100" value="85" />
+          </label>
+          <span class="sep"></span>
+          <span class="group-title">Input &amp; Replay</span>
+          <button id="btn-mouse" type="button">Mouse: Off</button>
+          <button id="btn-replay-play" type="button">Replay Last</button>
+          <button id="btn-replay-save" type="button">Save .izrp</button>
+          <button id="btn-replay-load" type="button">Load .izrp</button>
+          <input id="input-replay" type="file" accept=".izrp" hidden />
+        </div>
+      </section>
+
+      <section id="touch-controls" class="touch-controls" aria-label="Touch controls">
+        <div class="dpad">
+          <span class="dpad-spacer"></span>
+          <button type="button" class="pad-btn dpad-btn" data-key="ArrowUp" aria-label="Up">&uarr;</button>
+          <span class="dpad-spacer"></span>
+          <button type="button" class="pad-btn dpad-btn" data-key="ArrowLeft" aria-label="Left">&larr;</button>
+          <span class="dpad-spacer"></span>
+          <button type="button" class="pad-btn dpad-btn" data-key="ArrowRight" aria-label="Right">&rarr;</button>
+          <span class="dpad-spacer"></span>
+          <button type="button" class="pad-btn dpad-btn" data-key="ArrowDown" aria-label="Down">&darr;</button>
+          <span class="dpad-spacer"></span>
+        </div>
+        <div class="action-pad">
+          <div class="action-row">
+            <button type="button" class="pad-btn pad-small" data-key="KeyP">PAUSE</button>
+            <button type="button" class="pad-btn pad-small" data-key="Escape">MENU</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="pad-btn pad-action" data-key="AltLeft">WEAPON</button>
+            <button type="button" class="pad-btn pad-fire" data-key="ControlLeft">FIRE</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="hint">
+        Controls: Arrows / WASD move &middot; Ctrl / Z fire &middot; Alt / X weapon &middot; P pause &middot; F5 floor &middot; F7/F8 speed &middot; F11 gamma &middot; Esc menu
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
